@@ -65,14 +65,22 @@ jobs:
       # dist/ に無いものは S3 からも消える (--delete)。過去に誤って公開された
       # ファイルもこれで取り除かれる。
       #
-      # HTML だけは別扱いにしたいので、1 回目は --exclude "*.html" で長期キャッシュ、
-      # 2 回目に HTML をキャッシュ無しで上げる。--exclude した対象は --delete の
+      # 配信するファイルの名前には内容のハッシュも版も付けていないので、内容が
+      # 変わっても URL は変わらない。ここで長期キャッシュを付けると、ブラウザは
+      # 更新後も古い JS / CSS を使い続け、毎回取り直す index.html と版がずれて
+      # 画面が動かなくなる。そのため HTML 以外は no-cache で上げ、使う前に毎回
+      # 再検証させる。内容が同じなら ETag が一致して 304 が返るので、転送量は
+      # ほとんど増えない。長期キャッシュを付けてよいのは、内容が変わると URL も
+      # 変わるファイルだけである。
+      #
+      # HTML は保存もさせないので別のヘッダで上げる。1 回目は --exclude "*.html"
+      # で HTML 以外を、2 回目に HTML だけを上げる。--exclude した対象は --delete の
       # 判定からも外れるため、1 回目で HTML が消えることはない。
       - name: Deploy to S3
         run: |
           aws s3 sync dist/ "s3://${S3_BUCKET}/${S3_PREFIX}/" \
             --delete \
-            --cache-control "max-age=31536000,public" \
+            --cache-control "no-cache" \
             --exclude "*.html"
 
           aws s3 sync dist/ "s3://${S3_BUCKET}/${S3_PREFIX}/" \
