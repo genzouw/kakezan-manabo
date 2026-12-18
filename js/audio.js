@@ -63,6 +63,10 @@ const correctSound = new Audio('correct.mp3');
 const incorrectSound = new Audio('incorrect.mp3');
 
 function playSound(sound) {
+  // 読み込みに失敗した Audio は play() だけでは取り直さないため、エラー状態のときだけ読み直す。
+  if (sound.error) {
+    sound.load();
+  }
   sound.currentTime = 0;
   sound.play();
 }
