@@ -57,14 +57,22 @@ export async function speakAnswer(answerReading) {
   speechSynthesis.speak(utterance);
 }
 
+// 再生のたびに Audio を作ると、WebKit では mp3 を取り直して、通信が切れた状態で鳴らなくなる。
+// 1 回だけ作って使い回す。
+const correctSound = new Audio('correct.mp3');
+const incorrectSound = new Audio('incorrect.mp3');
+
+function playSound(sound) {
+  sound.currentTime = 0;
+  sound.play();
+}
+
 export function playCorrectSound() {
-  const correctSound = new Audio('correct.mp3');
-  correctSound.play();
+  playSound(correctSound);
 }
 
 export function playIncorrectSound() {
-  const incorrectSound = new Audio('incorrect.mp3');
-  incorrectSound.play();
+  playSound(incorrectSound);
 }
 
 /**
