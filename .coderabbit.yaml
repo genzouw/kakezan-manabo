@@ -45,7 +45,7 @@ reviews:
       - main
 
   path_instructions:
-    - path: 'js/**/*.js'
+    - path: 'scripts/**/*.js'
       instructions: |
         ブラウザ上で動作する vanilla JavaScript (ES modules) のクライアントコードとしてレビューしてください:
         - ユーザー入力をそのまま innerHTML 等に流していないか (XSS 観点)。

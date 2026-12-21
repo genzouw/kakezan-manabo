@@ -49,12 +49,16 @@ jobs:
       # 除外の書き忘れがそのまま公開に直結する (拒否リストの失敗モード)。実際に
       # .prettierrc や .husky/ が配信されていた。配信するファイルを明示して集める
       # 方式なら、新しく増えたファイルは既定で公開されない。
+      #
+      # CSS と JS の置き場所を style.css と js/ に戻さない。これらの URL を
+      # max-age=31536000 で配信した時期があり、そのときに取得したブラウザは
+      # 期限が切れるまで古いファイルを使い続けるため (#266)。
       - name: Collect publishable files
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp index.html style.css correct.mp3 incorrect.mp3 dist/
-          cp -R js dist/
+          cp index.html app.css correct.mp3 incorrect.mp3 dist/
+          cp -R scripts dist/
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3

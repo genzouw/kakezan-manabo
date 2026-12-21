@@ -83,7 +83,7 @@ graph TB
         UI[ui.js]
         Main[main.js]
         HTML[index.html]
-        CSS[style.css]
+        CSS[app.css]
     end
 
     subgraph "ビジネスロジック"
@@ -212,16 +212,16 @@ graph LR
 
 ### コード追加量
 
-| ファイル           | 追加行数   | 機能                                    |
-| :----------------- | :--------- | :-------------------------------------- |
-| js/character.js    | 114行      | キャラクター育成                        |
-| js/storage.js      | 161行      | データ永続化 (カレンダー機能を含む)     |
-| js/ui.js           | 329行      | UI表示 (カレンダーUIを含む)             |
-| js/main.js         | 45行       | 統合ロジック                            |
-| index.html         | 12行       | HTML構造                                |
-| style.css          | 331行      | スタイリング (カレンダースタイルを含む) |
-| PROGRESS_REPORT.md | 212行      | 進捗ドキュメント                        |
-| **合計**           | **1204行** |                                         |
+| ファイル             | 追加行数   | 機能                                    |
+| :------------------- | :--------- | :-------------------------------------- |
+| scripts/character.js | 114行      | キャラクター育成                        |
+| scripts/storage.js   | 161行      | データ永続化 (カレンダー機能を含む)     |
+| scripts/ui.js        | 329行      | UI表示 (カレンダーUIを含む)             |
+| scripts/main.js      | 45行       | 統合ロジック                            |
+| index.html           | 12行       | HTML構造                                |
+| app.css              | 331行      | スタイリング (カレンダースタイルを含む) |
+| PROGRESS_REPORT.md   | 212行      | 進捗ドキュメント                        |
+| **合計**             | **1204行** |                                         |
 
 ### LocalStorageキー
 

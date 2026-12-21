@@ -2,7 +2,7 @@
   "name": "kakezan-manabo",
   "version": "1.0.0",
   "description": "掛け算学習アプリ - 子供向けインタラクティブ掛け算練習ツール",
-  "main": "js/main.js",
+  "main": "scripts/main.js",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
