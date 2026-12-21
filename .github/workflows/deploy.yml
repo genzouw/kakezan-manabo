@@ -77,13 +77,14 @@ jobs:
       # ほとんど増えない。長期キャッシュを付けてよいのは、内容が変わると URL も
       # 変わるファイルだけである。
       #
-      # HTML は保存もさせないので別のヘッダで上げる。1 回目は --exclude "*.html"
-      # で HTML 以外を、2 回目に HTML だけを上げる。--exclude した対象は --delete の
-      # 判定からも外れるため、1 回目で HTML が消えることはない。
+      # HTML は保存もさせないので別のヘッダで上げる。1 回目は HTML 以外を、2 回目は
+      # HTML だけを上げ、3 回目で不要になった HTML 以外のファイルを消す。削除を HTML の
+      # 差し替えより後にするのは、途中で失敗しても公開中の HTML の参照先が S3 から
+      # 消えないようにするため。--exclude した対象は --delete の判定からも外れるため、
+      # 3 回目で HTML が消えることはない。
       - name: Deploy to S3
         run: |
           aws s3 sync dist/ "s3://${S3_BUCKET}/${S3_PREFIX}/" \
-            --delete \
             --cache-control "no-cache" \
             --exclude "*.html"
 
@@ -92,6 +93,11 @@ jobs:
             --cache-control "max-age=0,no-cache,no-store,must-revalidate" \
             --exclude "*" \
             --include "*.html"
+
+          aws s3 sync dist/ "s3://${S3_BUCKET}/${S3_PREFIX}/" \
+            --delete \
+            --cache-control "no-cache" \
+            --exclude "*.html"
 
       # 配信元の S3 バケットと CloudFront distribution は他のサブドメインと共有して
       # いるため、自分のプレフィックス配下だけを対象にする。
