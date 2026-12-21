@@ -62,8 +62,8 @@ npm run dev
 ```text
 kakezan-manabo/
 ├── index.html          # メインHTMLファイル
-├── style.css           # スタイルシート
-├── js/
+├── app.css             # スタイルシート
+├── scripts/
 │   ├── main.js         # アプリケーションのメインロジック
 │   ├── data.js         # データ管理
 │   └── storage.js      # ローカルストレージ管理

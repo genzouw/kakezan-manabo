@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>かけざん れんしゅう</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="app.css" />
     <script
       src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
       integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g"
@@ -127,7 +127,7 @@
           <h3 class="setting-card-title">🔢 れんしゅうするだん</h3>
           <div class="setting-card-content">
             <div class="level-selection-grid">
-              <!-- 段選択チェックボックスは js/level-selector.js が template から動的生成する -->
+              <!-- 段選択チェックボックスは scripts/level-selector.js が template から動的生成する -->
             </div>
             <template id="level-checkbox-template">
               <label class="level-checkbox">
@@ -157,6 +157,6 @@
       </div>
     </div>
 
-    <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./scripts/main.js"></script>
   </body>
 </html>
