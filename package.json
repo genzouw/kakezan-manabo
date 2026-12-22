@@ -10,6 +10,7 @@
   "scripts": {
     "start": "http-server -p 8000 -c-1 -o",
     "dev": "http-server -p 8000 -c-1",
+    "test": "node --test",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "format": "prettier --write .",
