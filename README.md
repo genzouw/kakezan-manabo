@@ -100,7 +100,7 @@ npm run format:check
 npm run lint:fix
 ```
 
-PR を出す前に `npm run format` と `npm run lint:fix` を実行することを推奨します。
+PR を出す前に `npm run format` と `npm run lint:fix` を実行することを推奨します。テストは `npm test` で実行します（Node.js 24.15 以上が必要です）。
 CI では Prettier によるフォーマットチェックが自動的に実行され、違反がある場合はビルド・マージがブロックされます。開発時には事前にフォーマットを適用してください。
 
 ## ライセンス

@@ -30,6 +30,7 @@ import {
   updateModeDescription,
   applySettingsToDOM,
   readSettingsFromDOM,
+  renderModeOptions,
 } from './ui-helper.js';
 import {
   updateAchievementStats,
@@ -51,9 +52,10 @@ let learningMode = 'normal';
 let selectedLevels = null;
 
 document.addEventListener('DOMContentLoaded', function () {
-  // 段選択チェックボックスを最初に動的生成
+  // 段選択チェックボックスと学習モードの選択肢を最初に動的生成
   // （後段の loadSettings → applySettingsToDOM が要素の存在を前提とするため）
   renderLevelCheckboxes();
+  renderModeOptions();
 
   // メニューマネージャーを初期化（コンストラクタ内で DOM イベントを登録するため、戻り値は保持しない）
   new MenuManager();
@@ -208,6 +210,14 @@ document.addEventListener('DOMContentLoaded', function () {
     startButton.style.display = 'inline-block';
   }
 
+  const settings = loadSettings();
+  applySettingsToDOM(settings);
+  totalQuestions = settings.questionCount;
+  learningMode = settings.learningMode;
+  selectedLevels = Array.from(
+    document.querySelectorAll('#settings input[type="checkbox"]:checked'),
+  ).map((checkbox) => parseInt(checkbox.value));
+
   startButton.addEventListener('click', function () {
     currentQuestionIndex = 0;
     correctAnswers = 0;
@@ -218,13 +228,6 @@ document.addEventListener('DOMContentLoaded', function () {
     updateQuestionProgress(currentQuestionIndex);
   });
 
-  const settings = loadSettings();
-  applySettingsToDOM(settings);
-  totalQuestions = settings.questionCount;
-  learningMode = settings.learningMode;
-  selectedLevels = Array.from(
-    document.querySelectorAll('#settings input[type="checkbox"]:checked'),
-  ).map((checkbox) => parseInt(checkbox.value));
   gameHistory = loadHistory();
   displayHistory(gameHistory);
   displayBadgeCollection();

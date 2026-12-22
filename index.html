@@ -111,13 +111,10 @@
         <div class="setting-card">
           <h3 class="setting-card-title">📚 もんだいのモード</h3>
           <div class="setting-card-content">
-            <select id="learningMode" class="mode-select">
-              <option value="normal">ふつうモード</option>
-              <option value="weak">にがてもんだいモード</option>
-              <option value="adaptive">じぶんにあったモード</option>
-            </select>
+            <!-- 選択肢は scripts/mode-data.js の定義から生成する -->
+            <select id="learningMode" class="mode-select"></select>
             <p class="mode-description">
-              <span id="modeDescription">いろいろなもんだいがでるよ</span>
+              <span id="modeDescription"></span>
             </p>
           </div>
         </div>
