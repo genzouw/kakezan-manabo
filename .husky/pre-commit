@@ -1,7 +1,7 @@
 # Run gitleaks local check if installed to prevent committing secrets
-if command -v gitleaks &> /dev/null; then
+if command -v gitleaks >/dev/null 2>&1; then
   echo "🔒 Running local gitleaks check..."
-  gitleaks protect --staged --verbose
+  gitleaks protect --staged --verbose || exit 1
 else
   echo "⚠️ gitleaks is not installed locally. Skipping local secret scan. (Highly recommended: brew install gitleaks)"
 fi

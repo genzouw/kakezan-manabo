@@ -1,17 +1,10 @@
 {
+  "semi": true,
   "singleQuote": true,
-  "trailingComma": "all",
   "printWidth": 80,
   "tabWidth": 2,
-  "semi": true,
+  "trailingComma": "all",
+  "bracketSpacing": true,
   "arrowParens": "always",
-  "endOfLine": "lf",
-  "overrides": [
-    {
-      "files": "*.css",
-      "options": {
-        "singleQuote": false
-      }
-    }
-  ]
+  "useTabs": false
 }
