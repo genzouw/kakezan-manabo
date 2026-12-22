@@ -2,19 +2,17 @@
  * 学習分析モジュール - 問題ごとの正解率や学習傾向を管理
  */
 
+import { readJson, writeJson, isPlainObject } from './storage.js';
+
 /**
  * 問題ごとの統計情報を取得
  */
 export function getQuestionStats() {
-  const stats = localStorage.getItem('questionStats');
-  if (stats) {
-    try {
-      return JSON.parse(stats);
-    } catch {
-      return {};
-    }
-  }
-  return {};
+  const stats = readJson('questionStats', isPlainObject, {});
+  // オブジェクトでない項目は、集計で例外になるため除く
+  return Object.fromEntries(
+    Object.entries(stats).filter(([, stat]) => isPlainObject(stat)),
+  );
 }
 
 /**
@@ -42,7 +40,7 @@ export function updateQuestionStats(questionKey, isCorrect) {
   }
   stats[questionKey].lastAttempt = new Date().toISOString();
 
-  localStorage.setItem('questionStats', JSON.stringify(stats));
+  writeJson('questionStats', stats);
 }
 
 /**

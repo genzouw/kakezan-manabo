@@ -23,6 +23,23 @@ export default [
     },
   },
   {
+    // localStorage は参照するだけで例外になるブラウザがあるため、storage.js に集める
+    files: ['scripts/**/*.js'],
+    ignores: ['scripts/storage.js'],
+    rules: {
+      'no-restricted-globals': ['error', 'localStorage'],
+      'no-restricted-properties': ['error', { property: 'localStorage' }],
+    },
+  },
+  {
+    files: ['tests/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
     files: ['**/*.cjs'],
     languageOptions: {
       sourceType: 'commonjs',

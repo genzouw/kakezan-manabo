@@ -2,6 +2,8 @@
  * バッジ・トロフィーシステム
  */
 
+import { readJson, writeJson, isPlainObject } from './storage.js';
+
 // バッジの定義
 export const BADGES = {
   firstWin: {
@@ -66,15 +68,11 @@ export const BADGES = {
  * 統計情報を取得
  */
 export function getAchievementStats() {
-  const stats = localStorage.getItem('achievementStats');
-  if (stats) {
-    try {
-      return JSON.parse(stats);
-    } catch {
-      return createDefaultStats();
-    }
-  }
-  return createDefaultStats();
+  // 欠けた項目は既定値で補う（{} のまま加算すると NaN が保存されるため）
+  return {
+    ...createDefaultStats(),
+    ...readJson('achievementStats', isPlainObject, {}),
+  };
 }
 
 /**
@@ -104,7 +102,7 @@ function saveAchievementStats(stats) {
     ...stats,
     practicesLevels: Array.from(stats.practicesLevels),
   };
-  localStorage.setItem('achievementStats', JSON.stringify(statsToSave));
+  writeJson('achievementStats', statsToSave);
 }
 
 /**
@@ -113,13 +111,10 @@ function saveAchievementStats(stats) {
  * @returns {Set} 正規化されたSet
  */
 function normalizePracticesLevels(practicesLevels) {
-  if (Array.isArray(practicesLevels)) {
-    return new Set(practicesLevels);
+  if (practicesLevels instanceof Set) {
+    return practicesLevels;
   }
-  if (!practicesLevels) {
-    return new Set();
-  }
-  return practicesLevels;
+  return new Set(Array.isArray(practicesLevels) ? practicesLevels : []);
 }
 
 /**
@@ -215,10 +210,7 @@ export function updateAchievementStats(gameResult) {
 export function updateStreak(isCorrect) {
   const stats = getAchievementStats();
 
-  // 配列からSetに変換
-  if (Array.isArray(stats.practicesLevels)) {
-    stats.practicesLevels = new Set(stats.practicesLevels);
-  }
+  stats.practicesLevels = normalizePracticesLevels(stats.practicesLevels);
 
   if (isCorrect) {
     stats.currentStreak++;
@@ -236,15 +228,7 @@ export function updateStreak(isCorrect) {
  * 獲得済みバッジを取得
  */
 export function getEarnedBadges() {
-  const earned = localStorage.getItem('earnedBadges');
-  if (earned) {
-    try {
-      return JSON.parse(earned);
-    } catch {
-      return [];
-    }
-  }
-  return [];
+  return readJson('earnedBadges', Array.isArray, []);
 }
 
 /**
@@ -255,7 +239,7 @@ function earnBadge(badgeId) {
   const earnedBadges = getEarnedBadges();
   if (!earnedBadges.includes(badgeId)) {
     earnedBadges.push(badgeId);
-    localStorage.setItem('earnedBadges', JSON.stringify(earnedBadges));
+    writeJson('earnedBadges', earnedBadges);
     return true;
   }
   return false;
