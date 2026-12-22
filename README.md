@@ -73,6 +73,17 @@ kakezan-manabo/
 └── README.md           # このファイル
 ```
 
+## 開発: コミット前の検査
+
+`npm install`（または `npm ci`）を実行すると、[husky](https://typicode.github.io/husky/) が Git フックを登録します。
+
+| フック       | 検査内容                                                                             |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `pre-commit` | gitleaks（秘密情報）、Prettier、ESLint                                               |
+| `commit-msg` | commitlint（[Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/)） |
+
+gitleaks は npm の依存に含まれないため、別途インストールしてください（例: `brew install gitleaks`）。未インストールの場合は警告を表示し、秘密情報の検査だけを省略します。
+
 ## 開発: コードフォーマット
 
 本プロジェクトは [Prettier](https://prettier.io/) でフォーマット規約を管理しています。
