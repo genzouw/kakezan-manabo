@@ -34,6 +34,18 @@ for (const broken of BROKEN_VALUES) {
   });
 }
 
+test('解析できない保存値は、読み込んだ時点で削除する', async () => {
+  const storage = createStorage(
+    Object.fromEntries(KEYS.map((key) => [key, '{'])),
+  );
+  await openApp(storage);
+
+  // ゲーム後は上書きされるため、始める前に確かめる
+  for (const key of KEYS) {
+    assert.equal(storage.getItem(key), null, key);
+  }
+});
+
 test('連続正解数が範囲外のまちがいは、表示せずに取り除く', async (t) => {
   const storage = createStorage({
     mistakes: JSON.stringify([{ questionKey: '2x3', consecutiveCorrect: 9 }]),
