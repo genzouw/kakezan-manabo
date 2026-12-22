@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { openApp, createStorage, playOneGame } from './helpers.js';
+
+const KEYS = [
+  'gameHistory',
+  'mistakes',
+  'earnedBadges',
+  'achievementStats',
+  'questionStats',
+  'learningCalendar',
+  'selectedLevels',
+  'questionCount',
+  'learningMode',
+  'characterXP',
+];
+
+const BROKEN_VALUES = ['null', '{}', '[null]', '{', '"a"'];
+
+for (const broken of BROKEN_VALUES) {
+  test(`保存値が ${broken} でも、結果を保存できる`, async (t) => {
+    const storage = createStorage(
+      Object.fromEntries(KEYS.map((key) => [key, broken])),
+    );
+    const window = await openApp(storage);
+    playOneGame(t, window);
+
+    const history = JSON.parse(storage.getItem('gameHistory'));
+    assert.equal(history.length, 1);
+    assert.equal(history[0].totalQuestions, 1);
+    const stats = JSON.parse(storage.getItem('achievementStats'));
+    assert.equal(stats.gamesPlayed, 1);
+    assert.ok(JSON.parse(storage.getItem('earnedBadges')).includes('firstWin'));
+  });
+}
+
+test('連続正解数が範囲外のまちがいは、表示せずに取り除く', async (t) => {
+  const storage = createStorage({
+    mistakes: JSON.stringify([{ questionKey: '2x3', consecutiveCorrect: 9 }]),
+  });
+  const window = await openApp(storage);
+  assert.equal(window.document.querySelectorAll('.mistake-card').length, 0);
+  playOneGame(t, window);
+});

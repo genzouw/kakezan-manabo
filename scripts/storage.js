@@ -1,4 +1,101 @@
 /**
+ * localStorage の読み書きは、このモジュールだけで行う。
+ *
+ * サイトデータの保存を拒否したブラウザでは、localStorage の参照自体が例外になる。
+ * 容量超過では書き込みだけが失敗する。どちらの場合も、書けなかったキーは
+ * ページを開いている間だけメモリに保持し、localStorage より優先して返す。
+ */
+const memory = new Map(); // 値が null のキーは、削除に失敗したもの
+
+function readRaw(key) {
+  if (memory.has(key)) {
+    return memory.get(key);
+  }
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeRaw(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    memory.delete(key);
+  } catch {
+    memory.set(key, value);
+  }
+}
+
+function removeRaw(key) {
+  try {
+    localStorage.removeItem(key);
+    memory.delete(key);
+  } catch {
+    memory.set(key, null);
+  }
+}
+
+export function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * JSON で保存した値を読み込む。解析できない値や、型が合わない値は削除する
+ * @param {string} key
+ * @param {(value: unknown) => boolean} isValid
+ * @param {*} fallback - 値が無いか、不正なときに返す値
+ */
+export function readJson(key, isValid, fallback) {
+  const raw = readRaw(key);
+  if (raw === null) {
+    return fallback;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (isValid(parsed)) {
+      return parsed;
+    }
+  } catch {
+    // 解析できない値は、型が合わない値と同じく削除する
+  }
+  removeRaw(key);
+  return fallback;
+}
+
+export function writeJson(key, value) {
+  writeRaw(key, JSON.stringify(value));
+}
+
+/** 文字列のまま保存した値を読み込む。条件に合わない値は削除する */
+function readString(key, isValid, fallback) {
+  const raw = readRaw(key);
+  if (raw === null) {
+    return fallback;
+  }
+  if (isValid(raw)) {
+    return raw;
+  }
+  removeRaw(key);
+  return fallback;
+}
+
+/** 配列を読み込み、条件に合わない要素を除く */
+function readArray(key, isValidItem) {
+  return readJson(key, Array.isArray, []).filter(isValidItem);
+}
+
+const LEARNING_MODES = ['normal', 'weak', 'adaptive'];
+
+/** 段の一覧（1〜9 の整数の配列）か。空の配列は、すべて外した状態として扱う */
+function isLevelList(value) {
+  return (
+    Array.isArray(value) &&
+    value.every((level) => Number.isInteger(level) && level >= 1 && level <= 9)
+  );
+}
+
+/**
  * @typedef {Object} Settings
  * @property {number[]|null} selectedLevels - 選択中の段（null時はDOMに反映しない）
  * @property {number} questionCount - 出題数
@@ -10,30 +107,22 @@
  * @returns {Settings}
  */
 export function loadSettings() {
-  const storedLevels = localStorage.getItem('selectedLevels');
-  const storedQuestionCount = localStorage.getItem('questionCount');
-  const storedMode = localStorage.getItem('learningMode');
-
-  let selectedLevels = null;
-  if (storedLevels) {
-    try {
-      const parsed = JSON.parse(storedLevels);
-      selectedLevels = Array.isArray(parsed) ? parsed : null;
-    } catch {
-      selectedLevels = null;
-    }
-  }
-
-  const parsedQuestionCount = Number.parseInt(storedQuestionCount ?? '', 10);
-  const questionCount =
-    Number.isFinite(parsedQuestionCount) && parsedQuestionCount > 0
-      ? parsedQuestionCount
-      : 10;
+  const selectedLevels = readJson('selectedLevels', isLevelList, null);
+  const questionCount = readString(
+    'questionCount',
+    (value) => Number.parseInt(value, 10) > 0,
+    '10',
+  );
+  const learningMode = readString(
+    'learningMode',
+    (value) => LEARNING_MODES.includes(value),
+    'normal',
+  );
 
   return {
     selectedLevels,
-    questionCount,
-    learningMode: storedMode || 'normal',
+    questionCount: Number.parseInt(questionCount, 10),
+    learningMode,
   };
 }
 
@@ -43,31 +132,20 @@ export function loadSettings() {
  */
 export function saveSettings(settings) {
   if (settings.selectedLevels) {
-    localStorage.setItem(
-      'selectedLevels',
-      JSON.stringify(settings.selectedLevels),
-    );
+    writeJson('selectedLevels', settings.selectedLevels);
   } else if (settings.selectedLevels === null) {
-    localStorage.removeItem('selectedLevels');
+    removeRaw('selectedLevels');
   }
-  localStorage.setItem('questionCount', String(settings.questionCount));
-  localStorage.setItem('learningMode', settings.learningMode);
+  writeRaw('questionCount', String(settings.questionCount));
+  writeRaw('learningMode', settings.learningMode);
 }
 
 export function loadHistory() {
-  const storedHistory = localStorage.getItem('gameHistory');
-  if (storedHistory) {
-    try {
-      return JSON.parse(storedHistory);
-    } catch {
-      return [];
-    }
-  }
-  return [];
+  return readArray('gameHistory', isPlainObject);
 }
 
 export function saveHistory(gameHistory) {
-  localStorage.setItem('gameHistory', JSON.stringify(gameHistory));
+  writeJson('gameHistory', gameHistory);
 }
 
 /**
@@ -75,15 +153,15 @@ export function saveHistory(gameHistory) {
  * @returns {Array<{questionKey: string, consecutiveCorrect: number}>}
  */
 export function loadMistakes() {
-  const storedMistakes = localStorage.getItem('mistakes');
-  if (storedMistakes) {
-    try {
-      return JSON.parse(storedMistakes);
-    } catch {
-      return [];
-    }
-  }
-  return [];
+  // consecutiveCorrect が範囲外だと、星の表示（String#repeat）が例外になる
+  return readArray(
+    'mistakes',
+    (item) =>
+      typeof item?.questionKey === 'string' &&
+      Number.isInteger(item.consecutiveCorrect) &&
+      item.consecutiveCorrect >= 0 &&
+      item.consecutiveCorrect <= 3,
+  );
 }
 
 /**
@@ -91,7 +169,7 @@ export function loadMistakes() {
  * @param {Array<{questionKey: string, consecutiveCorrect: number}>} mistakes
  */
 export function saveMistakes(mistakes) {
-  localStorage.setItem('mistakes', JSON.stringify(mistakes));
+  writeJson('mistakes', mistakes);
 }
 
 /**
@@ -141,8 +219,12 @@ export function updateCorrectStreak(questionKey) {
  * @returns {number} 現在のXP
  */
 export function loadCharacterXP() {
-  const storedXP = localStorage.getItem('characterXP');
-  return storedXP ? parseInt(storedXP) : 0;
+  const xp = readString(
+    'characterXP',
+    (value) => Number.isFinite(Number.parseInt(value, 10)),
+    '0',
+  );
+  return Number.parseInt(xp, 10);
 }
 
 /**
@@ -150,7 +232,7 @@ export function loadCharacterXP() {
  * @param {number} xp - 新しいXP
  */
 export function saveCharacterXP(xp) {
-  localStorage.setItem('characterXP', xp.toString());
+  writeRaw('characterXP', xp.toString());
 }
 
 /**
@@ -170,15 +252,7 @@ export function addCharacterXP(amount) {
  * @returns {Object} 日付をキー、学習回数を値とするオブジェクト
  */
 export function loadCalendar() {
-  const storedCalendar = localStorage.getItem('learningCalendar');
-  if (storedCalendar) {
-    try {
-      return JSON.parse(storedCalendar);
-    } catch {
-      return {};
-    }
-  }
-  return {};
+  return readJson('learningCalendar', isPlainObject, {});
 }
 
 /**
@@ -186,7 +260,7 @@ export function loadCalendar() {
  * @param {Object} calendar - 日付をキー、学習回数を値とするオブジェクト
  */
 export function saveCalendar(calendar) {
-  localStorage.setItem('learningCalendar', JSON.stringify(calendar));
+  writeJson('learningCalendar', calendar);
 }
 
 /**

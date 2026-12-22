@@ -208,6 +208,14 @@ document.addEventListener('DOMContentLoaded', function () {
     startButton.style.display = 'inline-block';
   }
 
+  const settings = loadSettings();
+  applySettingsToDOM(settings);
+  totalQuestions = settings.questionCount;
+  learningMode = settings.learningMode;
+  selectedLevels = Array.from(
+    document.querySelectorAll('#settings input[type="checkbox"]:checked'),
+  ).map((checkbox) => parseInt(checkbox.value));
+
   startButton.addEventListener('click', function () {
     currentQuestionIndex = 0;
     correctAnswers = 0;
@@ -218,13 +226,6 @@ document.addEventListener('DOMContentLoaded', function () {
     updateQuestionProgress(currentQuestionIndex);
   });
 
-  const settings = loadSettings();
-  applySettingsToDOM(settings);
-  totalQuestions = settings.questionCount;
-  learningMode = settings.learningMode;
-  selectedLevels = Array.from(
-    document.querySelectorAll('#settings input[type="checkbox"]:checked'),
-  ).map((checkbox) => parseInt(checkbox.value));
   gameHistory = loadHistory();
   displayHistory(gameHistory);
   displayBadgeCollection();
