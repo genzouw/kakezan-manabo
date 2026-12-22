@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openApp, createStorage, playOneGame } from './helpers.js';
+import { LEVELS } from '../scripts/level-data.js';
+import { LEARNING_MODES } from '../scripts/mode-data.js';
 
 const KEYS = [
   'gameHistory',
@@ -43,6 +45,21 @@ test('解析できない保存値は、読み込んだ時点で削除する', as
   // ゲーム後は上書きされるため、始める前に確かめる
   for (const key of KEYS) {
     assert.equal(storage.getItem(key), null, key);
+  }
+});
+
+test('定義にあるモードと段の設定は、開き直しても残る', async () => {
+  for (const { id } of LEARNING_MODES) {
+    const storage = createStorage({
+      learningMode: id,
+      selectedLevels: JSON.stringify(LEVELS.map((level) => level.id)),
+    });
+    const { document } = await openApp(storage);
+
+    assert.equal(document.getElementById('learningMode').value, id);
+    assert.equal(storage.getItem('learningMode'), id);
+    assert.notEqual(storage.getItem('selectedLevels'), null);
+    assert.notEqual(document.getElementById('modeDescription').textContent, '');
   }
 });
 

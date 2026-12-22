@@ -2,11 +2,22 @@
  * UIヘルパー関数 - 学習モードの説明文など
  */
 
-const MODE_DESCRIPTIONS = {
-  normal: 'いろいろなもんだいがでるよ',
-  weak: 'にがてなもんだいをたくさんれんしゅうするよ',
-  adaptive: 'きみにぴったりのもんだいがでるよ',
-};
+import { LEARNING_MODES } from './mode-data.js';
+
+/**
+ * 学習モードの選択肢を生成する
+ */
+export function renderModeOptions() {
+  const modeSelect = document.getElementById('learningMode');
+  modeSelect?.replaceChildren(
+    ...LEARNING_MODES.map((mode) => {
+      const option = document.createElement('option');
+      option.value = mode.id;
+      option.textContent = mode.label;
+      return option;
+    }),
+  );
+}
 
 /**
  * 学習モードの説明文を更新
@@ -16,8 +27,10 @@ export function updateModeDescription() {
   const descriptionSpan = document.getElementById('modeDescription');
 
   if (modeSelect && descriptionSpan) {
-    const selectedMode = modeSelect.value;
-    descriptionSpan.textContent = MODE_DESCRIPTIONS[selectedMode] || '';
+    const selectedMode = LEARNING_MODES.find(
+      (mode) => mode.id === modeSelect.value,
+    );
+    descriptionSpan.textContent = selectedMode?.description ?? '';
   }
 }
 

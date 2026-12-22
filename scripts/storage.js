@@ -5,6 +5,9 @@
  * 容量超過では書き込みだけが失敗する。どちらの場合も、書けなかったキーは
  * ページを開いている間だけメモリに保持し、localStorage より優先して返す。
  */
+import { LEVELS } from './level-data.js';
+import { LEARNING_MODES } from './mode-data.js';
+
 const memory = new Map(); // 値が null のキーは、削除に失敗したもの
 
 function readRaw(key) {
@@ -85,13 +88,11 @@ function readArray(key, isValidItem) {
   return readJson(key, Array.isArray, []).filter(isValidItem);
 }
 
-const LEARNING_MODES = ['normal', 'weak', 'adaptive'];
-
-/** 段の一覧（1〜9 の整数の配列）か。空の配列は、すべて外した状態として扱う */
+/** 段の一覧（LEVELS にある段の配列）か。空の配列は、すべて外した状態として扱う */
 function isLevelList(value) {
   return (
     Array.isArray(value) &&
-    value.every((level) => Number.isInteger(level) && level >= 1 && level <= 9)
+    value.every((level) => LEVELS.some((item) => item.id === level))
   );
 }
 
@@ -115,7 +116,7 @@ export function loadSettings() {
   );
   const learningMode = readString(
     'learningMode',
-    (value) => LEARNING_MODES.includes(value),
+    (value) => LEARNING_MODES.some((mode) => mode.id === value),
     'normal',
   );
 
