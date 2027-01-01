@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   free-policy:
-    uses: genzouw/ci-workflows/.github/workflows/free-policy.yml@7d9dc44c920152bfef29073b20f1295210d7d2c6 # v12.0.1
+    uses: genzouw/ci-workflows/.github/workflows/free-policy.yml@18b29657682fff15d02d2427c148f5c9fae4dae3 # v12.0.2
     with:
       # 課金を伴わないと確認できた Secret 名・変数名だけを許可する (根拠は導入 PR の本文を参照)。
       allowed_secrets: |
